@@ -1,0 +1,24 @@
+services:
+  database:
+    image: mysql:8.4
+    container_name: procontel-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-procontel}
+      MYSQL_USER: ${DB_USER:-procontel}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-procontel_local_password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-procontel_root_password}
+    ports:
+      - "3306:3306"
+    volumes:
+      - procontel_mysql_data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+volumes:
+  procontel_mysql_data:
